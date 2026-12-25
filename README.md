@@ -10,11 +10,13 @@ An IoT-based energy monitoring simulation system developed using Python. It gene
 - Missing and invalid data detection.
 - Energy consumption calculation in kWh.
 - Power and voltage monitoring.
+- Per-sensor rolling average calculation.
+- High power, low voltage and invalid reading alerts.
 - Interactive Streamlit dashboard.
 - Automated unit testing.
 
 ## System Architecture
-Sensor Simulator → CSV Storage → Data Validator → Data Processor → Energy Calculator → Streamlit Dashboard
+Sensor Simulator → CSV Input → Data Validator → Data Processor → Energy Calculator → Alert Generator → CSV Output → Dashboard
 
 ## Technologies Used
 
@@ -89,7 +91,17 @@ python3 -m unittest discover -s tests -v
 Energy (kWh) = Power (W) × Time (hours) / 1000
 
 ## Testing
-The data validator currently has 7 automated unit tests covering valid data, negative power, invalid voltage, missing values, empty files, missing columns, and invalid sensor IDs.
+The alert generator has 3 standalone tests. The data validator has 7 automated unit tests covering valid data, negative power, invalid voltage, missing values, empty files, missing columns, and invalid sensor IDs.
+
+## Alert Rules
+
+| Rule | Condition | Severity |
+|---|---|---|
+| High Power | Rolling average above 600 W | HIGH |
+| Low Voltage | Voltage below 200 V | WARNING |
+| Invalid Reading | Missing or invalid numeric reading | ERROR |
+
+Rolling average uses 3 readings per sensor. Thresholds are simulation assumptions, not certified safety limits.
 
 ## Project Scope
 This is currently a software-based IoT sensor simulation. Physical sensor integration and real-time hardware monitoring are future improvements.
