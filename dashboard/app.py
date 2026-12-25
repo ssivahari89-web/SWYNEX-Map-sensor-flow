@@ -97,6 +97,31 @@ st.subheader("Voltage Monitoring")
 voltage_chart = filtered_df.set_index("timestamp")["voltage"]
 st.line_chart(voltage_chart)
 
+# Alert Monitoring
+st.divider()
+st.subheader("🚨 Alert Monitoring")
+
+ALERT_FILE = Path("data/processed/energy-alerts.csv")
+
+if ALERT_FILE.exists():
+    alerts_df = pd.read_csv(ALERT_FILE)
+    alerts_df["timestamp"] = pd.to_datetime(alerts_df["timestamp"])
+
+    sensor_alerts = alerts_df[alerts_df["sensor_id"] == selected_sensor]
+    high_alerts = sensor_alerts[sensor_alerts["alert_type"].str.contains("HIGH_POWER", na=False)]
+    warning_alerts = sensor_alerts[sensor_alerts["severity"] == "WARNING"]
+    error_alerts = sensor_alerts[sensor_alerts["severity"] == "ERROR"]
+
+    a1, a2, a3 = st.columns(3)
+    a1.metric("High Power Alerts", len(high_alerts))
+    a2.metric("Voltage Warnings", len(warning_alerts))
+    a3.metric("Invalid Readings", len(error_alerts))
+
+    st.subheader("Alert Details")
+    st.dataframe(sensor_alerts[sensor_alerts["alert_type"] != "NORMAL"], width='stretch', hide_index=True)
+else:
+    st.warning("Alert file not found. Run: python3 src/alert_generator.py")
+
 # Status
 st.subheader("Sensor Health")
 
@@ -109,7 +134,7 @@ st.subheader("Detailed Sensor Readings")
 
 st.dataframe(
     filtered_df,
-    use_container_width=True,
+    width='stretch',
     hide_index=True
 )
 
