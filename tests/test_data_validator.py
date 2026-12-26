@@ -80,6 +80,12 @@ class TestDataValidator(unittest.TestCase):
         errors = validate_sensor_data(temp.name)
         self.assertTrue(len(errors) > 0)
 
+    def test_missing_file(self):
+        temp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(temp_dir.cleanup)
+        errors = validate_sensor_data(Path(temp_dir.name) / "missing.csv")
+        self.assertIn("Input file not found", errors)
+
     def test_missing_columns(self):
         data = {
             "timestamp": ["2026-12-23T10:00:00"],

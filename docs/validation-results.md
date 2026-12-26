@@ -1,31 +1,31 @@
 # Validation Results
 
 ## Project
+
 Energy Monitoring IoT
 
-## Test Environment
-- Operating System: macOS
-- Language: Python
-- Test Framework: unittest
+## Validation Run
 
-## Test Results
+The project test suite is run with:
 
-| Test ID | Test Case | Expected Result | Actual Result | Status |
-|---|---|---|---|---|
-| T01 | Valid sensor data | Accept data | Passed | PASS |
-| T02 | Negative watts | Reject invalid data | Error detected | PASS |
-| T03 | Invalid voltage | Reject invalid voltage | Error detected | PASS |
-| T04 | Missing values | Detect missing values | Error detected | PASS |
-| T05 | Empty CSV | Report validation error | Error detected | PASS |
-| T06 | Missing columns | Detect missing columns | Error detected | PASS |
-| T07 | Invalid sensor ID | Reject invalid sensor ID | Error detected | PASS |
-| T08 | Alert output | Generate alert CSV | Output generated | PASS |
-| T09 | High power alert | Detect rolling average above 600 W | Alert detected | PASS |
+```bash
+python -m pytest -q
+```
 
-## Summary
+The tests use temporary CSV files for generated outputs so the checked-in historical datasets and existing live readings are not rewritten.
 
-- Data validator tests: 7 passed.
-- Alert generator tests: 3 passed.
-- Total individual tests: 10 passed.
+## Coverage
 
-Note: Alert generator tests were executed separately.
+- Historical data validation, including missing columns, empty input, invalid numeric values, negative power, voltage range, and sensor IDs.
+- High-power alerts based on a three-reading rolling average.
+- Low-voltage warning and invalid-reading error generation.
+- Alert CSV schema consistency, repeat-run idempotence, and preservation of unrelated alert rows.
+- Live sensor status, CSV append and duplicate prevention.
+- End-to-end live validation, energy calculation, and alert generation.
+- Dashboard execution through Streamlit `AppTest`.
+
+## Latest Results
+
+Latest validation: **17 pytest tests passed**. The dashboard rendered in `AppTest` without application exceptions. `py_compile`, the live simulator CLI help, and `git diff --check` also completed successfully.
+
+Alert thresholds are simulation assumptions and are not certified electrical safety limits.

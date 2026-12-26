@@ -1,117 +1,166 @@
-# ⚡ Energy Monitoring IoT System
+# ⚡ Energy Monitoring & IoT
 
-## Project Overview
-An IoT-based energy monitoring simulation system developed using Python. It generates simulated sensor readings, validates sensor data, calculates energy consumption, and visualizes results through an interactive dashboard.
+A Python-based Energy Monitoring and IoT Simulation System that generates sensor readings, validates data, calculates energy consumption, detects abnormal conditions, and visualizes real-time energy information through an interactive Streamlit dashboard.
 
-## Features
+## 🚀 Key Features
 
-- Simulated energy sensor readings.
-- Automated sensor data validation.
-- Missing and invalid data detection.
-- Energy consumption calculation in kWh.
-- Power and voltage monitoring.
-- Per-sensor rolling average calculation.
-- High power, low voltage and invalid reading alerts.
+- Live sensor data simulation.
+- Historical and real-time energy monitoring.
+- Automated CSV data validation.
+- Energy consumption calculation (kWh).
+- Three-reading rolling-average high-power detection.
+- Low-voltage and invalid-reading alerts.
+- Duplicate alert prevention and CSV upsert handling.
 - Interactive Streamlit dashboard.
-- Automated unit testing.
+- Automated testing with Pytest.
 
-## System Architecture
-Sensor Simulator → CSV Input → Data Validator → Data Processor → Energy Calculator → Alert Generator → CSV Output → Dashboard
+## 🛠️ Technologies Used
 
-## Technologies Used
+| Technology | Purpose |
+|---|---|
+| Python | Core programming |
+| Pandas | Data processing |
+| Streamlit | Interactive dashboard |
+| Matplotlib | Data visualization |
+| Pytest | Automated testing |
+| CSV | Data storage |
 
-- Python
-- Pandas
-- NumPy
-- Matplotlib
-- Streamlit
-- Unittest
-- CSV
+## 📁 Project Structure
 
-## Project Structure
-
-```
+```text
 Energy_Monitoring_IoT/
 ├── data/
 │   ├── input/
 │   └── processed/
-├── src/
-│   ├── sensor_simulator.py
-│   ├── data_validator.py
-│   ├── data_processor.py
-│   └── energy_calculator.py
 ├── dashboard/
 │   └── app.py
-├── tests/
 ├── docs/
+│   ├── architecture.md
+│   ├── decision_log.md
+│   └── validation-results.md
+├── src/
+│   ├── alert_generator.py
+│   ├── data_processor.py
+│   ├── data_validator.py
+│   ├── energy_calculator.py
+│   ├── live_sensor_simulator.py
+│   └── sensor_simulator.py
+├── tests/
 ├── requirements.txt
 └── README.md
 ```
 
-## Installation
-Clone or download this project.
+## ⚙️ Installation
 
-Create a virtual environment:
+Clone the repository:
 
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+cd Energy_Monitoring_IoT
 ```
+
+Create and activate a virtual environment:
+
+```bash
 python3 -m venv .venv
 source .venv/bin/activate
 ```
+
 Install dependencies:
 
-```
-pip install -r requirements.txt
+```bash
+python -m pip install -r requirements.txt
 ```
 
-## Run the Project
-Generate sensor data:
+## ▶️ Running the Project
 
-```
+### 1. Generate sensor data
+
+```bash
 python3 src/sensor_simulator.py
 ```
-Process sensor data:
 
-```
+### 2. Validate and process data
+
+```bash
 python3 src/data_processor.py
 ```
-Launch dashboard:
 
+### 3. Generate alerts
+
+```bash
+python3 src/alert_generator.py
 ```
+
+### 4. Start live sensor simulation
+
+```bash
+python -m src.live_sensor_simulator --interval 5
+```
+
+Generate only one reading:
+
+```bash
+python -m src.live_sensor_simulator --once
+```
+
+### 5. Launch the dashboard
+
+```bash
 streamlit run dashboard/app.py
 ```
-Open `http://localhost:8501` in your browser.
 
-## Run Tests
+Open the local Streamlit URL displayed in Terminal.
 
-```
-python3 -m unittest discover -s tests -v
-```
+## 🚨 Alert Detection Rules
 
-## Energy Calculation
-Energy (kWh) = Power (W) × Time (hours) / 1000
-
-## Testing
-The alert generator has 3 standalone tests. The data validator has 7 automated unit tests covering valid data, negative power, invalid voltage, missing values, empty files, missing columns, and invalid sensor IDs.
-
-## Alert Rules
-
-| Rule | Condition | Severity |
+| Condition | Threshold | Severity |
 |---|---|---|
-| High Power | Rolling average above 600 W | HIGH |
-| Low Voltage | Voltage below 200 V | WARNING |
-| Invalid Reading | Missing or invalid numeric reading | ERROR |
+| High Power | Three-reading average above 600 W | HIGH |
+| Low Voltage | Below 200 V | WARNING |
+| Invalid Reading | Invalid sensor data | ERROR |
+| Normal | No abnormal condition | INFO |
 
-Rolling average uses 3 readings per sensor. Thresholds are simulation assumptions, not certified safety limits.
+*Thresholds are simulation values and are not certified electrical safety limits.*
 
-## Project Scope
-This is currently a software-based IoT sensor simulation. Physical sensor integration and real-time hardware monitoring are future improvements.
+## 📊 Testing & Validation
 
-## Future Enhancements
+Automated testing performed using Pytest.
 
-- Physical sensor integration.
-- Real-time energy monitoring.
+**Latest verification result:**
+
+- Total test cases: 18
+- Passed: 18
+- Failed: 0
+
+Test coverage includes:
+- Data validation.
+- Energy calculation and processing.
+- High-power rolling-average detection.
+- Low-voltage warning generation.
+- Invalid sensor reading handling.
+- Duplicate alert prevention.
+- Live sensor integration.
+
+Run tests:
+
+```bash
+python -m pytest -v
+```
+
+## 🔮 Future Enhancements
+
+- Physical IoT sensor integration.
+- MQTT communication.
 - Database integration.
-- Abnormal energy consumption alerts.
+- Configurable alert thresholds.
+- Cloud-based monitoring.
+- User authentication and reporting.
 
-## Author
-Developed as an Energy Monitoring IoT simulation project.
+## 📌 Project Scope
+
+This project is a software-based IoT energy-monitoring simulation. Physical sensor integration and certified electrical safety monitoring are outside its current scope.
+
+---
+
+**Energy Monitoring & IoT | Python | Streamlit | IoT Simulation**

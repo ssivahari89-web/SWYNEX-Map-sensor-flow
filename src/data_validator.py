@@ -1,4 +1,7 @@
 
+import math
+from pathlib import Path
+
 import pandas as pd
 
 REQUIRED_COLUMNS = [
@@ -15,10 +18,12 @@ def validate_sensor_data(file_path):
         df = pd.read_csv(file_path)
     except FileNotFoundError:
         return ["Input file not found"]
-    except Exception as error:
+    except (
+        OSError,
+        pd.errors.EmptyDataError,
+        pd.errors.ParserError
+    ) as error:
         return [f"Unable to read CSV: {error}"]
-
-    errors = []
 
     # 1. Check required columns
     missing_columns = [
@@ -28,37 +33,52 @@ def validate_sensor_data(file_path):
     if missing_columns:
         return [f"Missing columns: {missing_columns}"]
 
+    errors = []
+
+    if df.empty:
+        return ["Input file contains no readings"]
+
     # 2. Check empty values
     if df[REQUIRED_COLUMNS].isnull().any().any():
         errors.append("Missing values detected")
 
-    # 3. Check numeric values
+    # 3. Validate timestamps (supports ISO timestamps with and without microseconds)
+    timestamps = pd.to_datetime(
+        df["timestamp"],
+        format="ISO8601",
+        errors="coerce"
+    )
+
+    if timestamps.isnull().any():
+        errors.append("Invalid timestamp values detected")
+
+    # 4. Check numeric values
     watts = pd.to_numeric(df["watts"], errors="coerce")
     voltage = pd.to_numeric(df["voltage"], errors="coerce")
 
-    if watts.isnull().any():
+    if watts.isnull().any() or not watts.dropna().map(math.isfinite).all():
         errors.append("Invalid watts values detected")
 
-    if voltage.isnull().any():
+    if voltage.isnull().any() or not voltage.dropna().map(math.isfinite).all():
         errors.append("Invalid voltage values detected")
 
-    # 4. Check negative watts
+    # 5. Check negative watts
     if (watts.dropna() < 0).any():
         errors.append("Negative watts detected")
 
-    # 5. Check voltage range
+    # 6. Check voltage range
     if ((voltage.dropna() < 0) | (voltage.dropna() > 300)).any():
         errors.append("Invalid voltage range detected")
 
-    # 6. Check sensor ID
+    # 7. Check sensor ID
     if not df["sensor_id"].astype(str).str.fullmatch(
         r"S\d{3}"
     ).all():
         errors.append("Invalid sensor ID detected")
 
-    # 7. Check status
+    # 8. Check status
     if not df["status"].isin(
-        ["NORMAL", "WARNING", "ERROR"]
+        ["NORMAL", "WARNING", "ERROR", "HIGH POWER", "LOW VOLTAGE"]
     ).all():
         errors.append("Invalid sensor status detected")
 
@@ -66,7 +86,10 @@ def validate_sensor_data(file_path):
 
 
 if __name__ == "__main__":
-    file_path = "data/input/practice-data.csv"
+    file_path = (
+        Path(__file__).resolve().parents[1]
+        / "data/input/practice-data.csv"
+    )
 
     print("Starting sensor data validation...")
 

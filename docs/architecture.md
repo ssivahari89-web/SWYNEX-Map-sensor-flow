@@ -1,50 +1,43 @@
 # Energy Monitoring IoT – System Architecture
 
-## 1. Project Overview
-This project simulates an IoT-based energy monitoring system. It collects simulated sensor readings, validates the data, calculates energy consumption, and displays the results through a Streamlit dashboard.
+## Project Overview
 
-## 2. System Architecture
-Sensor Simulator
-↓
-CSV Data Storage
-↓
-Data Validator
-↓
-Data Processor
-↓
-Energy Calculator
-↓
-Processed CSV Storage
-↓
-Streamlit Dashboard
+The project has two CSV-backed paths that share validation, energy calculation, and alert logic:
 
-## 3. Main Components
+```text
+Historical:
+Sensor Simulator (optional) → practice-data.csv
+    → Data Validator → Energy Calculator → processed-data.csv
+    → Alert Generator → energy-alerts.csv
 
-- **Sensor Simulator:** Generates simulated sensor readings.
-- **Data Storage:** Stores raw sensor readings in CSV format.
-- **Data Validator:** Checks missing values, invalid readings, voltage limits, and sensor IDs.
-- **Data Processor:** Coordinates validation and energy calculation.
-- **Energy Calculator:** Calculates energy consumption in kWh.
-- **Dashboard:** Displays power, voltage, energy, and sensor status.
+Live:
+Live Sensor Simulator → live-readings.csv
+    → Data Validator → Energy Calculator → live-processed-data.csv
+    → Rolling Alert Generator → energy-alerts.csv
 
-## 4. Input Data Fields
+Streamlit Dashboard ← historical, live, and alert CSV files (refreshes every 5 seconds)
+```
 
-| Field | Description |
-|---|---|
-| timestamp | Reading date and time |
-| sensor_id | Sensor identification |
-| watts | Power consumption |
-| voltage | Voltage reading |
-| status | Sensor status |
+The live simulator appends each distinct `(timestamp, sensor_id)` reading. It processes the reading history for per-sensor energy calculations and uses the latest three readings for rolling high-power detection. Alert writes use the same nine-column schema for historical and live readings and upsert on `(timestamp, sensor_id)` to prevent duplicates.
 
-## 5. Technologies Used
+## Components
 
-- Python
-- Pandas
-- NumPy
-- Matplotlib
-- Streamlit
-- CSV
+- **Sensor simulators:** Generate sample historical or continuously appended live CSV readings.
+- **Data validator:** Checks required columns, timestamps, sensor IDs, statuses, numeric values, and supported numeric ranges.
+- **Data processor:** Validates input, delegates energy calculation, and writes processed records.
+- **Energy calculator:** Computes elapsed-time energy in kWh independently for each sensor.
+- **Alert generator:** Evaluates rolling power, voltage, and invalid reading conditions; writes the shared alert schema.
+- **Dashboard:** Reads the CSV files without generating sensor data and refreshes the displayed metrics and charts every five seconds.
 
-## 6. Project Limitations
-This is a software-based sensor simulation. It does not currently collect readings from physical IoT hardware.
+## CSV Schemas
+
+Input readings use `timestamp`, `sensor_id`, `watts`, `voltage`, and `status`. Processed reading files add `time_hours` and `energy_kwh`. Alert rows contain:
+
+`timestamp, sensor_id, watts, voltage, status, rolling_avg_watts, alert_type, severity, alert_message`
+
+## Operational Notes
+
+- Run commands from the repository root; source modules also anchor their default data paths to the project directory.
+- `sensor_simulator.py` regenerates historical input and therefore replaces `practice-data.csv`; it is optional.
+- The live simulator and dashboard should run in separate terminals.
+- This is a software simulation and does not connect to physical hardware.
