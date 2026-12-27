@@ -70,7 +70,7 @@ def read_csv_safely(path: Path, required_columns: list[str]) -> pd.DataFrame:
         st.info(f"{path.name} contains no readings yet.")
         return pd.DataFrame(columns=required_columns)
 
-    frame["timestamp"] = pd.to_datetime(frame["timestamp"], errors="coerce")
+    frame["timestamp"] = pd.to_datetime(frame["timestamp"], format="mixed", errors="coerce")
     return frame
 
 
@@ -102,6 +102,26 @@ def render_dashboard() -> None:
     )
     live_df = read_csv_safely(LIVE_FILE, READING_COLUMNS)
     alerts_df = read_csv_safely(ALERT_FILE, ALERT_COLUMNS)
+
+    # Stale sensor detection (15-minute threshold)
+    if not live_df.empty:
+        current_time = pd.Timestamp.now()
+        latest_readings = live_df.groupby("sensor_id")["timestamp"].max()
+
+        for sensor_id, latest_time in latest_readings.items():
+            if pd.isna(latest_time):
+                st.error(f"STALE SENSOR: {sensor_id} - Invalid timestamp")
+                continue
+
+            age_minutes = (
+                current_time - latest_time
+            ).total_seconds() / 60
+
+            if age_minutes > 15:
+                st.error(
+                    f"STALE SENSOR: {sensor_id} - "
+                    f"No readings for {age_minutes:.1f} minutes."
+                )
 
     history_df = _combine_readings(historical_df, live_processed_df)
     if not live_df.empty:

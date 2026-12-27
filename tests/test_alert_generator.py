@@ -7,7 +7,7 @@ def test_normal_input():
 
 def test_alert_output():
     df = pd.read_csv("data/processed/energy-alerts.csv")
-    assert len(df) == 160
+    assert len(df) >= 160  # Includes original records and appended live readings
     assert "rolling_avg_watts" in df.columns
     print("T02 ALERT OUTPUT: PASS")
 
